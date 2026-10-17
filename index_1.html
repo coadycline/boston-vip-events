@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boston VIP Events</title>
+<meta name="description" content="Upcoming events at TD Garden, Gillette Stadium and Fenway Park, with a ticket-inquiry tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f6f3; --panel: #ffffff; --fg: #1f1e1c; --muted: #6b6862; --line: #e4e1da;
+  --ok: #1f7a4d; --bad: #b3261e; --accent: #1f1e1c; --accent-fg: #ffffff;
+  --radius: 10px; --sans: "Inter", system-ui, -apple-system, Segoe UI, sans-serif; --serif: "Source Serif 4", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171614; --panel: #201f1c; --fg: #ecebe7; --muted: #a29e96; --line: #34322e;
+    --ok: #5cc28d; --bad: #f08a80; --accent: #ecebe7; --accent-fg: #171614; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171614; --panel: #201f1c; --fg: #ecebe7; --muted: #a29e96; --line: #34322e;
+  --ok: #5cc28d; --bad: #f08a80; --accent: #ecebe7; --accent-fg: #171614; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 16px 64px; display: grid; gap: 20px; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 4vw, 34px); margin: 0; }
+h2 { font-size: 17px; font-weight: 600; margin: 0; }
+.sub { color: var(--muted); margin: 6px 0 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile .lbl { color: var(--muted); font-size: 12.5px; }
+.tile .num { font-family: var(--serif); font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.num.ok { color: var(--ok); } .num.bad { color: var(--bad); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.note { color: var(--muted); font-size: 12.5px; margin: 4px 0 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+input, select, textarea { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 0; width: 100%; }
+.controls select { width: auto; }
+textarea { resize: vertical; min-height: 44px; }
+.search { flex: 1 1 200px; width: auto; }
+.scroll { max-height: 560px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 500; color: var(--muted); font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; z-index: 1; }
+th button { all: unset; cursor: pointer; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+.r { text-align: right; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+.venue { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; }
+.new { display: inline-block; margin-left: 6px; font-size: 11.5px; padding: 0 6px; border-radius: 4px; background: var(--ok); color: var(--bg); vertical-align: middle; }
+.btn { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-size: 14px; padding: 6px 14px; }
+.btn.danger { color: var(--bad); }
+.btn:disabled { opacity: .5; cursor: default; }
+.count { display: inline-block; min-width: 22px; text-align: center; border-radius: 999px; font-size: 12px; padding: 0 6px; }
+.count.has { background: var(--accent); color: var(--accent-fg); }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.field.wide { grid-column: 1 / -1; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; width: max-content; }
+.seg button { font: inherit; border: none; background: var(--bg); color: var(--fg); padding: 6px 14px; cursor: pointer; }
+.seg button[aria-pressed="true"].open { background: var(--accent); color: var(--accent-fg); }
+.seg button[aria-pressed="true"].sold { background: var(--ok); color: var(--bg); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.msg { font-size: 12.5px; color: var(--muted); }
+.msg.err { color: var(--bad); }
+.status { width: auto; font-size: 12.5px; padding: 3px 6px; }
+.status.sold { color: var(--ok); }
+.pos { color: var(--ok); } .neg { color: var(--bad); }
+.empty { padding: 24px; text-align: center; color: var(--muted); }
+.editing td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+footer { color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) { .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Boston VIP events &amp; ticket inquiries</h1>
+    <p class="sub" id="takeaway">Loading events…</p>
+  </header>
+
+  <section class="tiles" aria-label="Summary">
+    <div class="tile"><span class="lbl">Upcoming events</span><span class="num" id="k-all">—</span></div>
+    <div class="tile"><span class="lbl">TD Garden</span><span class="num" id="k-td">—</span></div>
+    <div class="tile"><span class="lbl">Gillette Stadium</span><span class="num" id="k-gs">—</span></div>
+    <div class="tile"><span class="lbl">Fenway Park</span><span class="num" id="k-fp">—</span></div>
+    <div class="tile"><span class="lbl">Open inquiries</span><span class="num" id="k-open">—</span></div>
+    <div class="tile"><span class="lbl">Sold</span><span class="num" id="k-sold">—</span></div>
+    <div class="tile"><span class="lbl">Sold revenue</span><span class="num" id="k-rev">—</span></div>
+    <div class="tile"><span class="lbl">Sold profit</span><span class="num" id="k-profit">—</span></div>
+  </section>
+
+  <section class="card" id="events">
+    <div>
+      <h2>Upcoming events</h2>
+      <p class="note">TD Garden, Gillette Stadium and Fenway Park. "From" and "Avg" are resale listing prices when the event was added (not shown for Gillette). New announcements are tagged <b>New</b> for two weeks. Click <b>+ Inquiry</b> to log a request.</p>
+    </div>
+    <div class="controls" role="group" aria-label="Venue">
+      <button class="chip" data-venue="" aria-pressed="true">All venues</button>
+      <button class="chip" data-venue="TD Garden" aria-pressed="false">TD Garden</button>
+      <button class="chip" data-venue="Gillette Stadium" aria-pressed="false">Gillette</button>
+      <button class="chip" data-venue="Fenway Park" aria-pressed="false">Fenway</button>
+    </div>
+    <div class="controls">
+      <span class="msg">Quick:</span>
+      <button class="chip" data-quick="Patriots" aria-pressed="false">Patriots</button>
+      <button class="chip" data-quick="Celtics" aria-pressed="false">Celtics</button>
+      <button class="chip" data-quick="Bruins" aria-pressed="false">Bruins</button>
+      <button class="chip" data-quick="Red Sox" aria-pressed="false">Red Sox</button>
+      <button class="chip" data-quick="Concert" aria-pressed="false">Concerts</button>
+      <button class="chip" id="new-only" aria-pressed="false">Just announced</button>
+    </div>
+    <div class="controls">
+      <select id="type" aria-label="Event type"><option value="">All types</option></select>
+      <input id="search" class="search" type="search" placeholder="Search events…" aria-label="Search events">
+      <span class="msg" id="shown"></span>
+    </div>
+    <div class="scroll">
+      <table id="events-table">
+        <thead><tr>
+          <th><button data-sort="date">Date</button></th>
+          <th class="hide-sm">Time</th>
+          <th><button data-sort="venue">Venue</button></th>
+          <th><button data-sort="event">Event</button></th>
+          <th class="hide-sm"><button data-sort="type">Type</button></th>
+          <th class="r"><button data-sort="from_price">From</button></th>
+          <th class="r hide-sm"><button data-sort="avg_price">Avg</button></th>
+          <th class="r">Inquiries</th>
+          <th></th>
+        </tr></thead>
+        <tbody id="events-body"><tr><td colspan="9" class="empty">Loading events…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="add-inquiry">
+    <div>
+      <h2 id="form-title">Add a ticket inquiry</h2>
+      <p class="note">Inquiries are saved in this browser only (never uploaded to GitHub). Use <b>Export CSV</b> below to back them up or move them to another device.</p>
+    </div>
+    <div class="form">
+      <label class="field wide">Event
+        <select id="f-event"><option value="">Choose an event…</option></select>
+      </label>
+      <label class="field">Customer name<input id="f-name" type="text" autocomplete="off"></label>
+      <label class="field">Phone<input id="f-phone" type="tel" autocomplete="off"></label>
+      <label class="field">Email<input id="f-email" type="email" autocomplete="off"></label>
+      <label class="field">Quantity<input id="f-qty" type="number" min="1" step="1" placeholder="e.g. 4"></label>
+      <label class="field">Seats / section / suite<input id="f-seats" type="text" placeholder="e.g. Loge 12, Row 5 or Suite L-21"></label>
+      <label class="field">Ticket cost (per ticket $)<input id="f-cost" type="number" min="0" step="0.01" placeholder="What you pay each"></label>
+      <label class="field">Sale price (per ticket $)<input id="f-sale" type="number" min="0" step="0.01" placeholder="What the customer pays each"></label>
+      <div class="field">Status
+        <div class="seg" role="group" aria-label="Status">
+          <button type="button" class="open" data-status="open" aria-pressed="true">Not sold</button>
+          <button type="button" class="sold" data-status="sold" aria-pressed="false">Sold</button>
+        </div>
+      </div>
+      <div class="field">Order totals<span id="f-totals" style="color:var(--fg)">—</span></div>
+      <div class="field">Total profit<span id="f-profit" style="font-size:20px">—</span></div>
+      <label class="field wide">Notes<textarea id="f-notes" rows="2" placeholder="Parking, upgrades, follow-up date…"></textarea></label>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="f-save">Save inquiry</button>
+      <button class="btn" id="f-clear">Clear</button>
+      <span class="msg" id="f-msg"></span>
+    </div>
+  </section>
+
+  <section class="card" id="inquiries">
+    <div>
+      <h2>Ticket inquiries</h2>
+      <p class="note">Prices are per ticket; totals and profit = per-ticket price × quantity. Change a status right in the list.</p>
+    </div>
+    <div class="controls" role="group" aria-label="Inquiry status">
+      <button class="chip" data-istatus="" aria-pressed="true">All</button>
+      <button class="chip" data-istatus="open" aria-pressed="false">Not sold</button>
+      <button class="chip" data-istatus="sold" aria-pressed="false">Sold</button>
+      <input id="isearch" class="search" type="search" placeholder="Search customers or events…" aria-label="Search inquiries">
+      <button class="btn" id="export">Export CSV</button>
+      <label class="btn" for="import-file" style="display:inline-block">Import CSV</label>
+      <input id="import-file" type="file" accept=".csv,text/csv" hidden>
+    </div>
+    <div class="scroll" style="max-height:480px">
+      <table>
+        <thead><tr>
+          <th>Event</th><th>Customer</th><th class="r">Qty</th><th class="hide-sm">Seats</th>
+          <th class="r">Cost / ea</th><th class="r">Sale / ea</th>
+          <th class="r hide-sm">Total cost</th><th class="r hide-sm">Total sale</th>
+          <th class="r">Profit</th><th>Status</th><th></th>
+        </tr></thead>
+        <tbody id="inq-body"><tr><td colspan="11" class="empty">No inquiries yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer id="footer">Event data: bostonevents.guide (TD Garden, Fenway Park) and gillettestadium.com.</footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORE_KEY = 'bostonVipInquiries.v1';
+  const BASE_DAY = '2026-10-13';
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- helpers ----------
+  const money = (n) => (n == null || isNaN(n)) ? '—' : (n < 0 ? '−$' : '$') + Math.abs(Number(n)).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  const money2 = (n) => (n == null || isNaN(n)) ? '—' : (n < 0 ? '−$' : '$') + Math.abs(Number(n)).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const asDate = (s) => new Date(String(s).slice(0, 10) + 'T12:00:00');
+  const fmtDate = (s) => { const d = asDate(s); return isNaN(d) ? String(s) : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }); };
+  const shortDate = (s) => { const d = asDate(s); return isNaN(d) ? String(s) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const numOrNull = (v) => (v === '' || v == null || isNaN(Number(v))) ? null : Number(v);
+  const qtyOf = (i) => { const q = numOrNull(i.qty); return q && q > 0 ? q : 1; };
+  const totals = (i) => {
+    const q = qtyOf(i), c = numOrNull(i.cost), s = numOrNull(i.sale);
+    return { q, c, s, tc: c == null ? null : c * q, ts: s == null ? null : s * q, profit: c == null || s == null ? null : (s - c) * q };
+  };
+  const isNew = (e) => e.added && e.added > BASE_DAY && (Date.now() - asDate(e.added)) / 864e5 <= 14;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const el = (tag, props = {}, kids = []) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'text') n.textContent = v; else if (k === 'cls') n.className = v; else n.setAttribute(k, v);
+    }
+    for (const c of [].concat(kids)) if (c != null) n.append(c);
+    return n;
+  };
+
+  // ---------- storage (this browser only) ----------
+  function loadInquiries() {
+    try { const raw = localStorage.getItem(STORE_KEY); const v = raw ? JSON.parse(raw) : []; return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function saveInquiries() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(inquiries)); return true; }
+    catch (e) { showMsg('Couldn’t save in this browser (private mode or storage blocked). Export CSV to keep a copy.', true); return false; }
+  }
+
+  // ---------- state ----------
+  const st = { venue: '', type: '', q: '', newOnly: false, sort: 'date', dir: 1, istatus: '', iq: '', status: 'open', editId: null };
+  let events = [];
+  let eventsById = new Map();
+  let inquiries = loadInquiries();
+
+  // ---------- events ----------
+  async function loadEvents() {
+    try {
+      const res = await fetch('events.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      const rows = await res.json();
+      events = rows.map((r) => ({
+        id: String(r.id), date: String(r.date).slice(0, 10), time: String(r.time || ''), venue: String(r.venue),
+        event: String(r.event), type: String(r.type || 'Other'),
+        from_price: numOrNull(r.from_price), avg_price: numOrNull(r.avg_price), added: r.added ? String(r.added).slice(0, 10) : '',
+      }));
+      eventsById = new Map(events.map((e) => [e.id, e]));
+      const last = events.reduce((m, e) => (e.added > m ? e.added : m), '');
+      if (last) $('footer').textContent = 'Event data: bostonevents.guide (TD Garden, Fenway Park) and gillettestadium.com · last new event added ' + shortDate(last) + '.';
+      fillTypes(); fillEventSelect(); renderAll();
+    } catch (e) {
+      $('events-body').replaceChildren(el('tr', {}, el('td', { colspan: 9, cls: 'empty', text: 'Couldn’t load events.json. Open this page through GitHub Pages or a local web server, not by double-clicking the file.' })));
+      $('takeaway').textContent = 'Events didn’t load.';
+    }
+  }
+
+  const upcoming = () => events.filter((e) => e.date >= today());
+
+  function renderEvents() {
+    const counts = new Map();
+    for (const i of inquiries) counts.set(i.eventId, (counts.get(i.eventId) || 0) + 1);
+    const q = st.q.trim().toLowerCase();
+    const rows = upcoming().filter((e) => (!st.venue || e.venue === st.venue) && (!st.type || e.type === st.type) && (!st.newOnly || isNew(e)) &&
+      (!q || (e.event + ' ' + e.venue + ' ' + e.type).toLowerCase().includes(q)));
+    const k = st.sort;
+    rows.sort((a, b) => {
+      const x = a[k], y = b[k];
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      const c = typeof x === 'number' ? x - y : String(x).localeCompare(String(y));
+      return (c || (a.date + a.time).localeCompare(b.date + b.time)) * st.dir;
+    });
+    $('shown').textContent = rows.length.toLocaleString() + ' events';
+    const body = $('events-body');
+    if (!rows.length) { body.replaceChildren(el('tr', {}, el('td', { colspan: 9, cls: 'empty', text: 'No events match.' }))); return; }
+    body.replaceChildren(...rows.map((e) => {
+      const n = counts.get(e.id) || 0;
+      return el('tr', {}, [
+        el('td', { cls: 'nowrap', text: fmtDate(e.date) }),
+        el('td', { cls: 'nowrap muted hide-sm', text: e.time }),
+        el('td', {}, el('span', { cls: 'venue', text: e.venue })),
+        el('td', {}, [e.event, isNew(e) ? el('span', { cls: 'new', text: 'New' }) : null]),
+        el('td', { cls: 'muted hide-sm', text: e.type }),
+        el('td', { cls: 'r', text: money(e.from_price) }),
+        el('td', { cls: 'r muted hide-sm', text: money(e.avg_price) }),
+        el('td', { cls: 'r' }, el('span', { cls: 'count' + (n ? ' has' : ''), text: String(n) })),
+        el('td', { cls: 'r' }, el('button', { cls: 'btn', 'data-add': e.id, text: '+ Inquiry' })),
+      ]);
+    }));
+  }
+
+  function fillTypes() {
+    const sel = $('type');
+    const types = [...new Set(events.map((e) => e.type))].sort();
+    sel.replaceChildren(new Option('All types', ''), ...types.map((t) => new Option(t, t)));
+    sel.value = st.type;
+  }
+
+  function fillEventSelect() {
+    const sel = $('f-event');
+    const keep = sel.value;
+    const up = upcoming().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const groups = ['TD Garden', 'Gillette Stadium', 'Fenway Park'].map((v) => {
+      const g = el('optgroup', { label: v });
+      up.filter((e) => e.venue === v).forEach((e) => g.append(new Option(shortDate(e.date) + ' · ' + e.event, e.id)));
+      return g;
+    });
+    const extra = keep && !up.some((e) => e.id === keep) && eventsById.get(keep);
+    sel.replaceChildren(new Option('Choose an event…', ''), ...(extra ? [new Option(shortDate(extra.date) + ' · ' + extra.event + ' (' + extra.venue + ')', extra.id)] : []), ...groups);
+    sel.value = keep;
+  }
+
+  // ---------- KPIs ----------
+  function renderKpis() {
+    const up = upcoming();
+    $('k-all').textContent = up.length.toLocaleString();
+    $('k-td').textContent = up.filter((e) => e.venue === 'TD Garden').length.toLocaleString();
+    $('k-gs').textContent = up.filter((e) => e.venue === 'Gillette Stadium').length.toLocaleString();
+    $('k-fp').textContent = up.filter((e) => e.venue === 'Fenway Park').length.toLocaleString();
+    const sold = inquiries.filter((i) => i.status === 'sold');
+    const open = inquiries.filter((i) => i.status !== 'sold');
+    const rev = sold.reduce((s, i) => s + (totals(i).ts || 0), 0);
+    const cost = sold.reduce((s, i) => s + (totals(i).tc || 0), 0);
+    const profit = rev - cost;
+    $('k-open').textContent = open.length.toLocaleString();
+    $('k-sold').textContent = sold.length.toLocaleString();
+    $('k-rev').textContent = money(rev);
+    const kp = $('k-profit');
+    kp.textContent = money(profit);
+    kp.className = 'num' + (sold.length ? (profit >= 0 ? ' ok' : ' bad') : '');
+    const next = up.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+    $('takeaway').textContent = (next ? 'Next up: ' + next.event + ' at ' + next.venue + ', ' + fmtDate(next.date) + '.' : 'No upcoming events.') +
+      ' ' + open.length + ' open inquir' + (open.length === 1 ? 'y' : 'ies') + '; ' + sold.length + ' sold for ' + money(profit) + ' profit.';
+  }
+
+  // ---------- inquiry list ----------
+  function renderInquiries() {
+    const body = $('inq-body');
+    const q = st.iq.trim().toLowerCase();
+    const rows = inquiries
+      .filter((i) => !st.istatus || (st.istatus === 'sold' ? i.status === 'sold' : i.status !== 'sold'))
+      .filter((i) => !q || [i.customerName, i.phone, i.email, i.eventName, i.venue, i.seats, i.notes].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => String(a.eventDate || '').localeCompare(String(b.eventDate || '')) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+    if (!rows.length) {
+      body.replaceChildren(el('tr', {}, el('td', { colspan: 11, cls: 'empty', text: inquiries.length ? 'No inquiries match.' : 'No inquiries yet — click “+ Inquiry” on any event to add one.' })));
+      return;
+    }
+    body.replaceChildren(...rows.map((i) => {
+      const t = totals(i);
+      const sel = el('select', { cls: 'status' + (i.status === 'sold' ? ' sold' : ''), 'data-status-for': i.id, 'aria-label': 'Status' });
+      sel.append(new Option('Not sold', 'open'), new Option('Sold', 'sold'));
+      sel.value = i.status === 'sold' ? 'sold' : 'open';
+      const contact = [i.phone, i.email].filter(Boolean).join(' · ');
+      const past = i.eventDate && i.eventDate < today();
+      return el('tr', { cls: st.editId === i.id ? 'editing' : '' }, [
+        el('td', {}, [el('div', { text: i.eventName || '—' }), el('div', { cls: 'muted small', text: (i.eventDate ? shortDate(i.eventDate) : '') + (i.venue ? ' · ' + i.venue : '') + (past ? ' · past' : '') })]),
+        el('td', {}, [el('div', { text: i.customerName || '—' }), contact ? el('div', { cls: 'muted small', text: contact }) : null, i.notes ? el('div', { cls: 'muted small', text: i.notes }) : null]),
+        el('td', { cls: 'r', text: String(t.q) }),
+        el('td', { cls: 'hide-sm', text: i.seats || '—' }),
+        el('td', { cls: 'r', text: money2(t.c) }),
+        el('td', { cls: 'r', text: money2(t.s) }),
+        el('td', { cls: 'r hide-sm', text: money2(t.tc) }),
+        el('td', { cls: 'r hide-sm', text: money2(t.ts) }),
+        el('td', { cls: 'r ' + (t.profit == null ? '' : t.profit >= 0 ? 'pos' : 'neg'), text: money2(t.profit) }),
+        el('td', {}, sel),
+        el('td', { cls: 'r' }, el('div', { cls: 'actions', style: 'justify-content:flex-end;flex-wrap:nowrap' }, [
+          el('button', { cls: 'btn', 'data-edit': i.id, text: 'Edit' }),
+          el('button', { cls: 'btn danger', 'data-del': i.id, text: 'Delete' }),
+        ])),
+      ]);
+    }));
+  }
+
+  const renderAll = () => { renderEvents(); renderKpis(); renderInquiries(); };
+
+  // ---------- event controls ----------
+  document.querySelectorAll('[data-venue]').forEach((b) => b.addEventListener('click', () => {
+    st.venue = b.dataset.venue;
+    document.querySelectorAll('[data-venue]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderEvents();
+  }));
+  const syncQuick = () => document.querySelectorAll('[data-quick]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.quick === st.type)));
+  $('type').addEventListener('change', (ev) => { st.type = ev.target.value; syncQuick(); renderEvents(); });
+  document.querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => {
+    st.type = st.type === b.dataset.quick ? '' : b.dataset.quick;
+    $('type').value = st.type; syncQuick(); renderEvents();
+  }));
+  $('new-only').addEventListener('click', (ev) => { st.newOnly = !st.newOnly; ev.currentTarget.setAttribute('aria-pressed', String(st.newOnly)); renderEvents(); });
+  $('search').addEventListener('input', (ev) => { st.q = ev.target.value; renderEvents(); });
+  document.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.sort;
+    if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = (k === 'from_price' || k === 'avg_price') ? -1 : 1; }
+    renderEvents();
+  }));
+  $('events-body').addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-add]');
+    if (!b) return;
+    clearForm();
+    $('f-event').value = b.dataset.add;
+    $('add-inquiry').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => $('f-name').focus({ preventScroll: true }), 350);
+  });
+
+  // ---------- inquiry list controls ----------
+  document.querySelectorAll('[data-istatus]').forEach((b) => b.addEventListener('click', () => {
+    st.istatus = b.dataset.istatus;
+    document.querySelectorAll('[data-istatus]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    renderInquiries();
+  }));
+  $('isearch').addEventListener('input', (ev) => { st.iq = ev.target.value; renderInquiries(); });
+  $('inq-body').addEventListener('change', (ev) => {
+    const sel = ev.target.closest('[data-status-for]');
+    if (!sel) return;
+    const i = inquiries.find((x) => x.id === sel.dataset.statusFor);
+    if (!i) return;
+    i.status = sel.value; i.updatedAt = new Date().toISOString();
+    saveInquiries(); renderAll();
+  });
+  let pendingDelete = null;
+  $('inq-body').addEventListener('click', (ev) => {
+    const ed = ev.target.closest('[data-edit]');
+    if (ed) { loadForEdit(ed.dataset.edit); return; }
+    const del = ev.target.closest('[data-del]');
+    if (!del) return;
+    const id = del.dataset.del;
+    if (pendingDelete !== id) {
+      pendingDelete = id; del.textContent = 'Confirm delete';
+      setTimeout(() => { if (pendingDelete === id) { pendingDelete = null; renderInquiries(); } }, 4000);
+      return;
+    }
+    pendingDelete = null;
+    inquiries = inquiries.filter((x) => x.id !== id);
+    if (st.editId === id) clearForm();
+    saveInquiries(); renderAll();
+  });
+
+  // ---------- form ----------
+  const segBtns = document.querySelectorAll('.seg [data-status]');
+  const setStatus = (s) => { st.status = s; segBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.status === s))); };
+  segBtns.forEach((b) => b.addEventListener('click', () => setStatus(b.dataset.status)));
+  function updateProfit() {
+    const t = totals({ qty: $('f-qty').value, cost: $('f-cost').value, sale: $('f-sale').value });
+    $('f-totals').textContent = (t.tc == null && t.ts == null) ? '—' : t.q + (t.q === 1 ? ' ticket' : ' tickets') + ' · cost ' + money2(t.tc) + ' · sale ' + money2(t.ts);
+    const p = $('f-profit');
+    p.textContent = money2(t.profit);
+    p.className = t.profit == null ? '' : t.profit >= 0 ? 'pos' : 'neg';
+  }
+  ['f-cost', 'f-sale', 'f-qty'].forEach((id) => $(id).addEventListener('input', updateProfit));
+  function showMsg(text, err) { const m = $('f-msg'); m.textContent = text; m.className = 'msg' + (err ? ' err' : ''); }
+  function clearForm() {
+    st.editId = null;
+    ['f-name', 'f-phone', 'f-email', 'f-qty', 'f-seats', 'f-cost', 'f-sale', 'f-notes'].forEach((id) => { $(id).value = ''; });
+    $('f-event').value = '';
+    setStatus('open'); updateProfit();
+    $('form-title').textContent = 'Add a ticket inquiry';
+    $('f-save').textContent = 'Save inquiry';
+    showMsg(''); renderInquiries();
+  }
+  function loadForEdit(id) {
+    const i = inquiries.find((x) => x.id === id);
+    if (!i) return;
+    st.editId = id;
+    $('f-event').value = i.eventId || '';
+    if ($('f-event').value !== (i.eventId || '')) { fillEventSelect(); $('f-event').value = i.eventId || ''; }
+    $('f-name').value = i.customerName || ''; $('f-phone').value = i.phone || ''; $('f-email').value = i.email || '';
+    $('f-qty').value = i.qty ?? ''; $('f-seats').value = i.seats || '';
+    $('f-cost').value = i.cost ?? ''; $('f-sale').value = i.sale ?? ''; $('f-notes').value = i.notes || '';
+    setStatus(i.status === 'sold' ? 'sold' : 'open'); updateProfit();
+    $('form-title').textContent = 'Edit inquiry';
+    $('f-save').textContent = 'Save changes';
+    showMsg('Editing ' + (i.customerName || 'inquiry') + ' — Clear to cancel.');
+    renderInquiries();
+    $('add-inquiry').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('f-clear').addEventListener('click', clearForm);
+  $('f-save').addEventListener('click', () => {
+    const ev = eventsById.get($('f-event').value);
+    const name = $('f-name').value.trim();
+    if (!ev) { showMsg('Pick an event first.', true); $('f-event').focus(); return; }
+    if (!name) { showMsg('Add the customer’s name.', true); $('f-name').focus(); return; }
+    const now = new Date().toISOString();
+    const rec = {
+      eventId: ev.id, eventDate: ev.date, eventTime: ev.time, eventName: ev.event, venue: ev.venue,
+      customerName: name, phone: $('f-phone').value.trim(), email: $('f-email').value.trim(),
+      qty: numOrNull($('f-qty').value), seats: $('f-seats').value.trim(),
+      cost: numOrNull($('f-cost').value), sale: numOrNull($('f-sale').value), priceBasis: 'per_ticket',
+      status: st.status, notes: $('f-notes').value.trim(), updatedAt: now,
+    };
+    if (st.editId) {
+      const idx = inquiries.findIndex((x) => x.id === st.editId);
+      if (idx >= 0) inquiries[idx] = { ...inquiries[idx], ...rec };
+    } else {
+      inquiries.push({ id: uid(), createdAt: now, ...rec });
+    }
+    if (saveInquiries()) { clearForm(); showMsg('Saved ' + name + ' — ' + ev.event + '.'); }
+    renderAll();
+  });
+
+  // ---------- CSV export / import ----------
+  const COLS = ['id', 'eventId', 'eventDate', 'eventTime', 'eventName', 'venue', 'customerName', 'phone', 'email', 'qty', 'seats', 'cost', 'sale', 'status', 'notes', 'createdAt', 'updatedAt'];
+  const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  $('export').addEventListener('click', () => {
+    const lines = [COLS.join(',')].concat(inquiries.map((i) => COLS.map((c) => csvCell(i[c])).join(',')));
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/csv' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'ticket-inquiries-' + today() + '.csv' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter((r) => r.some((c) => c !== ''));
+  }
+  $('import-file').addEventListener('change', async (ev) => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    const rows = parseCsv(await file.text());
+    const head = rows.shift() || [];
+    let added = 0, updated = 0;
+    for (const r of rows) {
+      const o = Object.fromEntries(head.map((h, k) => [h, r[k] ?? '']));
+      ['qty', 'cost', 'sale'].forEach((k) => { o[k] = numOrNull(o[k]); });
+      o.status = o.status === 'sold' ? 'sold' : 'open';
+      o.id = o.id || uid();
+      const idx = inquiries.findIndex((x) => x.id === o.id);
+      if (idx >= 0) { inquiries[idx] = o; updated++; } else { inquiries.push(o); added++; }
+    }
+    ev.target.value = '';
+    saveInquiries(); renderAll();
+    showMsg('Imported ' + added + ' new and ' + updated + ' updated inquiries.');
+  });
+
+  loadEvents();
+  renderAll();
+})();
+</script>
+</body>
+</html>
