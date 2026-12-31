@@ -12,7 +12,7 @@ Checked December 31, 2026 against seatstosuites.com and the `seatstosuites-web` 
 | Body | Inter | Same, with system fonts as backup |
 | Main button | White on the page, gold in the menu, forms and sticky bar; 10px corners | Gold, 10px corners |
 | Wordmark | "Seats To Suites" set in Anton | Same, as live text, so it shows with photos off |
-| Crest | Gold ticket "S" (`/brand/crest.svg`, `#C9A227`) | In the header once photo hosting is set. Email can't show SVG, so a PNG copy is included. |
+| Crest | Gold ticket "S" (`/brand/crest.svg`, `#C9A227`) | In the header, as a PNG because email can't show SVG |
 | Photography | Real photos from suites, games and shows | The same photos |
 | Phone, email | 617-467-8925, admin@seatstosuites.com | Same |
 | Legal | STS Hospitality Group LLC, disclosure and non-affiliation lines | Same wording; "on this site" became "in this email" |

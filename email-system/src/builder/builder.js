@@ -4,6 +4,7 @@ const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag)
 const KEY = 's2s-email-builder-v1', today = () => new Date().toLocaleDateString('en-CA');
 let store = { drafts: {}, mine: {}, current: 'weekly', opt: { platform: 'mailchimp', address: SETTINGS.address || '', imageHost: SETTINGS.imageHost || '' } };
 try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+if (!store.opt.imageHost) store.opt.imageHost = SETTINGS.imageHost || ''; // drafts saved before photo hosting was set up
 const original = (id) => CAMPAIGNS.find((c) => c.id === id);
 const load = (id) => clone(store.mine[id] || store.drafts[id] || original(id) || CAMPAIGNS[0]);
 let doc = load(store.current), open = new Set([0]), width = 390, target = null, shape = 'wide', downloads = null;

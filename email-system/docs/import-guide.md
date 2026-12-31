@@ -32,14 +32,11 @@ The unsubscribe tags for all five platforms, plus the Mailchimp, Brevo and Klavi
 
 ## Photos
 
-Every photo in the templates loads from seatstosuites.com today. Some are WebP files, which Outlook for Windows can't show, so Outlook gets a JPG in its place (and no portrait of Coady).
+Every photo, and the gold ticket crest in the header, loads from `https://seatstosuites.com/email`. That's the `public/email` folder of the website repository. Don't rename or remove files there: emails you've already sent still use them.
 
-To give everyone the same photos and show the gold ticket crest in the header:
+To add or replace a built-in photo, put the JPG in both `assets/images/` here and `public/email` in the website repository. If you ever move the folder, change the link in `settings.mjs` and rebuild.
 
-1. Upload everything in `assets/images/` to one public folder. A folder such as `seatstosuites.com/email/` works well.
-2. Paste that folder's link into **Photo hosting** in the builder, or into `settings.mjs`.
-
-Email platforms that rename uploaded files won't work as the folder. For those, paste single photo links in the builder.
+Email platforms that rename uploaded files won't work as the folder. For a photo hosted there, paste its link in the builder.
 
 ## Changing the templates themselves
 

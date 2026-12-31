@@ -13,6 +13,9 @@ async function run(name, o) {
   const mobile = name === 'mobile', tab = async (t) => { const n = p.locator(`[data-go=${t}]`); if (await n.isVisible()) await n.click(); }, shot = (n) => shots && p.screenshot({ path: `${shots}/builder-${name}-${n}.png` });
   const frame = p.frameLocator('#frame'), settle = () => p.waitForTimeout(650), noSideways = async () => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'page scrolls sideways');
   await noSideways(); await shot('edit');
+  // a browser that saved a blank photo folder before hosting was set up still gets the crest
+  await p.evaluate(() => { const k = 's2s-email-builder-v1', s = JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem(k, JSON.stringify({ ...s, opt: { platform: 'mailchimp', address: '', imageHost: '' } })); });
+  await p.reload(); await p.waitForTimeout(700); assert.equal(await frame.locator('img[src$="/crest.png"]').count(), 1, 'crest shows');
   // every campaign renders with its own hero
   for (const v of await p.locator('#template option').evaluateAll((x) => x.map((i) => i.value))) { await p.selectOption('#template', v); await settle(); assert.ok((await frame.locator('body').innerText()).length > 400, v); }
   await p.selectOption('#template', 'exclusive'); await settle();
