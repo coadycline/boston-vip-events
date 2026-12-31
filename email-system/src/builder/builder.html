@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seats To Suites email builder</title>
+<meta name="claude:search" content="An email campaign builder. Pick one of nine ready-made designs, edit words, photos, events and buttons in a form, reorder sections, preview on phone, desktop and dark mode, then copy or download finished HTML and plain text. Black and gold, like a private-club members' desk.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400..700&display=swap">
+<style>
+/*CSS*/
+</style>
+</head>
+<body data-tab="edit">
+<header>
+  <h1>Seats To Suites <span>Email builder</span></h1>
+  <div class="top-actions"><button type="button" id="undo" disabled>Undo</button><span id="saved" role="status"></span></div>
+</header>
+<main>
+  <section id="edit" aria-label="Edit">
+    <div class="group">
+      <label for="template">Campaign</label>
+      <select id="template"></select>
+      <p class="hint" id="goal"></p>
+      <div class="rowbtns"><button type="button" id="copyas">Save as a new email</button><button type="button" id="reset">Start over</button></div>
+    </div>
+    <div class="group">
+      <h2>Inbox</h2>
+      <label for="subject">Subject line <span id="slen" class="count"></span></label>
+      <input id="subject" autocomplete="off">
+      <label for="preheader">Preview text <span id="plen" class="count"></span></label>
+      <input id="preheader" autocomplete="off">
+      <details><summary>Subject ideas for this campaign</summary><div id="ideas"></div></details>
+      <p class="hint">Type {first} anywhere to add the reader’s first name.</p>
+    </div>
+    <div class="group">
+      <h2>Sections</h2>
+      <div id="sections"></div>
+      <label for="add">Add a section</label>
+      <select id="add"></select>
+    </div>
+  </section>
+
+  <section id="preview" aria-label="Preview">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Screen size"><button type="button" data-w="390" aria-pressed="true">Phone</button><button type="button" data-w="720" aria-pressed="false">Desktop</button></div>
+      <label class="inline">View <select id="mode"><option value="light">Light mode</option><option value="dark">Dark mode</option><option value="invert">Gmail iPhone, dark mode</option><option value="off">Photos turned off</option></select></label>
+    </div>
+    <p class="hint" id="modehint"></p>
+    <div id="stage"><div id="phone"><div id="inbox"><b></b><strong></strong><span></span></div><iframe id="frame" title="Email preview" sandbox="allow-same-origin"></iframe></div></div>
+  </section>
+
+  <section id="export" aria-label="Export">
+    <div class="group">
+      <h2>Where you’re sending it</h2>
+      <label for="platform">Email platform</label>
+      <select id="platform"></select>
+      <label for="address">Business mailing address</label>
+      <input id="address" placeholder="Street, city, state and ZIP" autocomplete="street-address">
+      <p class="hint" id="addrhint"></p>
+      <details><summary>Photo hosting</summary><label for="imageHost">Folder link for the photo set</label><input id="imageHost" placeholder="https://" inputmode="url"><p class="hint">Leave this empty to use the photos on seatstosuites.com. Fill it in after you upload the assets/images folder, and the header also shows the ticket crest.</p></details>
+    </div>
+    <div class="group">
+      <h2>Ready to send?</h2>
+      <ul id="checks"></ul>
+      <label class="check" id="draftwrap"><input type="checkbox" id="draft"> Export anyway, as a draft</label>
+    </div>
+    <div class="group">
+      <h2>Finished email</h2>
+      <button type="button" class="gold" id="copyhtml">Copy HTML</button>
+      <button type="button" id="dlhtml">Download HTML file</button>
+      <button type="button" id="copysubject">Copy subject line</button>
+      <button type="button" id="copypre">Copy preview text</button>
+      <details><summary>Plain-text version</summary><textarea id="plain" rows="12" readonly aria-label="Plain-text version"></textarea></details>
+      <button type="button" id="copytext">Copy plain text</button>
+      <button type="button" id="dltext">Download plain text</button>
+    </div>
+    <div class="group">
+      <h2>Your work</h2>
+      <p class="hint">Emails save in this browser only. Save a file to keep a backup or move to another device.</p>
+      <button type="button" id="dlproject">Save a backup file</button>
+      <label class="filebtn">Open a backup file<input type="file" id="openproject" accept=".json,application/json"></label>
+    </div>
+  </section>
+</main>
+<nav aria-label="Builder"><button type="button" data-go="edit" aria-pressed="true">Edit</button><button type="button" data-go="preview" aria-pressed="false">Preview</button><button type="button" data-go="export" aria-pressed="false">Export</button></nav>
+
+<dialog id="picker" aria-labelledby="pt"><form method="dialog"><h2 id="pt">Add from the calendar</h2><button aria-label="Close">Close</button></form>
+  <input id="q" type="search" placeholder="Search team, artist or venue" aria-label="Search events">
+  <p class="hint">From the seatstosuites.com calendar, saved December 31, 2026. Confirm the date and time before you send.</p>
+  <ul id="hits"></ul></dialog>
+<dialog id="ask"><p></p><div class="rowbtns"><button type="button" class="gold" id="yes"></button><button type="button" id="no">Cancel</button></div></dialog>
+<datalist id="ctas"><option>Request your experience</option><option>Explore upcoming events</option><option>Request suite access</option><option>Check availability</option><option>Contact your concierge</option><option>Join the Insider List</option><option>Customize your experience</option><option>Request access</option></datalist>
+<div id="toast" role="status"></div>
+<script>
+/*DATA*/
+/*CODE*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>

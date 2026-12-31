@@ -1,0 +1,10 @@
+{
+  "name": "seatstosuites-email-system",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "previews": "node scripts/previews.mjs"
+  }
+}
