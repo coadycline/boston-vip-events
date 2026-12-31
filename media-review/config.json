@@ -1,0 +1,14 @@
+{
+  "timezone": "America/New_York",
+  "night_rollover_hour": 5,
+  "weights": {"composition": 30, "brand_fit": 40, "technical": 15, "vertical": 5, "content_gap": 10},
+  "gap_subjects": ["suite-interior-empty", "suite-occupied", "premium-entrance", "suite-food", "suite-drinks", "suite-view-show", "suite-view-game", "suite-view-event"],
+  "penalties": {"shaky": 8, "dark": 8, "noisy": 5, "blurry": 15, "soft": 5, "low-res": 8, "burned-in-text": 12, "exposure-shift": 4, "overexposed": 6, "obstructed": 6, "dup": 10, "near-dup": 4, "foot-in-frame": 3, "legs-in-frame": 4, "clutter": 4, "letterboxed": 10, "bin-in-frame": 4},
+  "do_not_use": ["third-party-watermark", "broadcast-screengrab", "screen-photo", "private-info-visible", "profanity", "expired-offer", "off-topic", "bystander-privacy"],
+  "rights_hold": ["third-party-likely", "third-party-artwork"],
+  "consent": ["guest-face", "guest-faces", "guest-face-identifiable", "guest-face-partial", "partial-face", "bystander", "bystander-face", "bystander-faces", "bystanders", "staff-face", "person-on-camera", "possible-minor", "possible-minor-from-behind", "person", "licence-plate", "licence-plates"],
+  "licence_check": ["team-ip", "league-marks", "performer", "performers", "performer-on-screen", "artist-likeness-screen", "artist-name-on-screen", "music-rights", "wwe-ip", "players", "suite-holder-logo", "sponsor-logos", "sponsor-heavy", "alcohol-brand", "person-likeness", "person-likeness-statue", "venue-trademark", "venue-sponsor-name", "caterer-logo"],
+  "tiers": {"A": 80, "B": 65, "C": 45},
+  "weak_evidence": "same night|same-night|only|^none$|no venue|no signage|not shown|same day|that night",
+  "destinations": {"food": "03 VIP / Food and drink", "suite": "03 VIP / Suites", "premium": "03 VIP / Entrances and lounges", "lounge": "03 VIP / Entrances and lounges", "show": "02 Events", "game": "02 Events", "bowl": "01 Venues", "arrival": "01 Venues", "edited": "06 Finished Creative (old edits)", "default": "Needs human sort"}
+}
