@@ -15,7 +15,7 @@ async function run(name, o) {
   await noSideways(); await shot('edit');
   // a browser that saved a blank photo folder before hosting was set up still gets the crest
   await p.evaluate(() => { const k = 's2s-email-builder-v1', s = JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem(k, JSON.stringify({ ...s, opt: { platform: 'mailchimp', address: '', imageHost: '' } })); });
-  await p.reload(); await p.waitForTimeout(700); assert.equal(await frame.locator('img[src$="/crest.png"]').count(), 1, 'crest shows');
+  await p.reload(); await p.waitForTimeout(700); assert.deepEqual(await frame.locator('img[src^="data:image/png"]').evaluateAll((x) => x.map((i) => i.naturalWidth)), [232], 'crest shows in the preview');
   // every campaign renders with its own hero
   for (const v of await p.locator('#template option').evaluateAll((x) => x.map((i) => i.value))) { await p.selectOption('#template', v); await settle(); assert.ok((await frame.locator('body').innerText()).length > 400, v); }
   await p.selectOption('#template', 'exclusive'); await settle();
@@ -39,7 +39,7 @@ async function run(name, o) {
   await tab('export'); await noSideways();
   for (const pf of ['mailchimp', 'klaviyo', 'hubspot']) { await p.selectOption('#platform', pf); await p.waitForTimeout(100); assert.ok(await p.locator('#copyhtml').isEnabled(), pf + await p.locator('#checks').innerText()); }
   await p.selectOption('#platform', 'brevo'); assert.ok(await p.locator('#copyhtml').isDisabled(), 'Brevo needs an address'); await p.fill('#address', '1 Test Street, Boston, MA 02110');
-  await p.click('#copyhtml'); const html = await p.evaluate(() => navigator.clipboard.readText()); assert.ok(html.startsWith('<!DOCTYPE html>') && html.includes('{{ unsubscribe }}') && html.includes('1 Test Street') && html.includes('https://example.com/photo.jpg') && !html.includes('data:image'));
+  await p.click('#copyhtml'); const html = await p.evaluate(() => navigator.clipboard.readText()); assert.ok(html.startsWith('<!DOCTYPE html>') && html.includes('{{ unsubscribe }}') && html.includes('1 Test Street') && html.includes('https://example.com/photo.jpg') && html.includes('https://seatstosuites.com/email/crest.png') && !html.includes('data:image'));
   const dl = async (sel) => { const [d] = await Promise.all([p.waitForEvent('download'), p.click(sel)]); const f = `${tmp}/${name}-${d.suggestedFilename()}`; await d.saveAs(f); return f; };
   assert.equal(readFileSync(await dl('#dlhtml'), 'utf8'), html); assert.match(readFileSync(await dl('#dltext'), 'utf8'), /Unsubscribe: \{\{ unsubscribe \}\}/);
   await shot('export');

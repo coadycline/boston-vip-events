@@ -201,7 +201,7 @@ export function render(campaign, opt = {}) {
   const flink = (label, url, cls = 'muted') => `<a href="${esc(url)}" class="${cls}" style="display:inline-block;padding:6px 0;color:${cls === 'gold' ? C.gold : C.muted};text-decoration:underline;text-underline-offset:3px">${esc(label)}</a>`;
   const foot = (html, top = 14, size = 14) => `<p class="muted" style="margin:${top}px 0 0;font-family:${BODY_FONT};font-size:${size}px;line-height:${size + 8}px;color:${C.muted}">${html}</p>`;
   const dot = ' &nbsp;&middot;&nbsp; ';
-  const crest = c.imageHost ? `<a href="${esc(site)}"><img src="${esc(c.imageHost)}/crest.png" width="34" height="48" alt="" style="display:block;margin:0 auto 10px;border:0"></a>` : '';
+  const crest = c.imageHost ? `<a href="${esc(site)}"><img src="${(c.preview && c.localImages && c.localImages.crest) || `${esc(c.imageHost)}/crest.png`}" width="34" height="48" alt="" style="display:block;margin:0 auto 10px;border:0"></a>` : '';
   const word = (size) => `<a href="${esc(site)}" class="gold" style="font-family:${HEAD_FONT};font-size:${size}px;line-height:${size + 8}px;letter-spacing:.08em;color:${C.gold};text-decoration:none;text-transform:uppercase">${BRAND.wordmark}</a>`;
   const showBrowser = opt.browserLink !== false && t.browser;
   let h1 = false;

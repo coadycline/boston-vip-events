@@ -21,6 +21,7 @@ const src = (p) => readFileSync(at(p), 'utf8'), plain = (s) => s.replace(/^impor
 const js = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');
 const thumbs = {};
 for (const k of JSON.parse(src('src/builder/previews.json')).keys) thumbs[k] = `data:image/jpeg;base64,${readFileSync(at(`assets/previews/${k}.jpg`)).toString('base64')}`;
+thumbs.crest = `data:image/png;base64,${readFileSync(at('assets/images/crest.png')).toString('base64')}`; // hosted previews can't load images from other sites
 const parts = { CSS: src('src/builder/builder.css'), CODE: [src('src/brand.mjs'), src('src/engine.mjs'), src('src/campaigns.mjs')].map(plain).join('\n').replace(/<\/script/g, '<\\/script').replace(/<!--/g, '\\x3C!--'), DATA: `const CALENDAR = ${js(JSON.parse(src('src/events.json')))};\nconst THUMBS = ${js(thumbs)};\nconst SETTINGS = ${js(settings)};`, APP: src('src/builder/builder.js') };
 put('builder/index.html', src('src/builder/builder.html').replace(/\/\*(CSS|CODE|DATA|APP)\*\//g, (_, k) => parts[k]));
 console.log(`Built ${CAMPAIGNS.length} campaigns for ${Object.keys(PLATFORMS).length} platforms, plus the builder.`);
